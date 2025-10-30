@@ -1,0 +1,68 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  background: #f7f7f7; /* light gray background */
+  color: #333;
+}
+
+h1, h2, h3 {
+  color: #2a7a2a; /* nice green shade for headings */
+  margin-bottom: 15px;
+}
+
+form {
+  background: white;
+  padding: 20px;
+  margin-bottom: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+input, select, button {
+  display: block;
+  margin: 12px 0;
+  padding: 10px 12px;
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1.5px solid #ccc;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+input:focus, select:focus {
+  border-color: #2a7a2a; /* green focus */
+  outline: none;
+  box-shadow: 0 0 8px rgba(42,122,42,0.3);
+}
+
+button {
+  background-color: #2a7a2a; /* green button */
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(42,122,42,0.4);
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #1f531f;
+  box-shadow: 0 6px 18px rgba(31,83,31,0.6);
+}
+
+button.danger {
+  background-color: #dc3545; /* red */
+  box-shadow: 0 4px 12px rgba(220,53,69,0.4);
+}
+
+button.danger:hover {
+  background-color: #a71d2a;
+  box-shadow: 0 6px 18px rgba(167,29,42,0.6);
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 2

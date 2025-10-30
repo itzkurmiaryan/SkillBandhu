@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillMitra - Admin Panel</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+      color: #333;
+    }
+    h1, h2, h3 {
+      color: green;
+      margin-bottom: 15px;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+      display: block;
+      margin: 10px 0;
+      padding: 10px 12px;
+      width: 100%;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid #ccc;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+    input:focus, select:focus {
+      border-color: green;
+      outline: none;
+      box-shadow: 0 0 8px rgba(0,128,0,0.3);
+    }
+    button {
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,128,0,0.4);
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background: darkgreen;
+      box-shadow: 0 6px 18px rgba(0,100,0,0.6);
+    }
+    button.danger {
+      background: #dc3545;
+      box-shadow: 0 4px 12px rgba(220,53,69,0.4);
+    }
+    button.danger:hover {
+      background: #a71d2a;
+      box-shadow: 0 6px 18px rgba(167,29,42,0.6);
+    }
+    .hidden {
+      display: none;
+    }
+    .flex {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    #adminLogout {
+      max-width: 120px;
+      margin-bottom: 20px;
+      float: right;
+    }
+    #adminLoginMsg {
+      margin-top: 10px;
+      color: red;
+      font-weight: bold;
+    }
+    /* For link to admin login from main page, similar green style */
+    a.admin-link {
+      color: darkgreen;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    a.admin-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>👩‍💼 Admin Panel</h1>
+
+  <!-- Admin login -->
+  <div id="adminLogin">
+    <h3>Admin Login</h3>
+    <form id="adminLoginForm">
+      <input id="adminUser" placeholder="Username" required />
+      <input id="adminPass" placeholder="Password" type="password" required />
+      <button type="submit">Login</button>
+    </form>
+    <div id="adminLoginMsg"></div>
+  </div>
+
+  <!-- Dashboard (hidden until login) -->
+  <div id="adminDashboard" class="hidden">
+    <button id="adminLogout">Logout</button>
+
+    <section>
+      <h2>Workers</h2>
+      <div id="workersList"></div>
+    </section>
+
+    <section>
+      <h2>Bookings</h2>
+      <div id="bookingsList"></div>
+    </section>
+  </div>
+
+<script>
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "admin123";
+
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminLoginMsg = document.getElementById("adminLoginMsg");
+const adminLoginDiv = document.getElementById("adminLogin");
+const adminDashboard = document.getElementById("adminDashboard");
+const workersList = document.getElementById("workersList");
+const bookingsList = document.getElementById("bookingsList");
+const adminLogoutBtn = document.getElementById("adminLogout");
+
+// Show dashboard if already logged in (sessionStorage)
+if (sessionStorage.getItem("adminLoggedIn") === "true") {
+  showDashboard();
+}
+
+adminLoginForm.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const username = document.getElementById("adminUser").value.trim();
+  const password = document.getElementById("adminPass").value;
+
+  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    sessionStorage.setItem("adminLoggedIn", "true");
+    adminLoginMsg.textContent = "";
+    showDashboard();
+  } else {
+    adminLoginMsg.textContent = "❌ Invalid username or password.";
+  }
+});
+
+adminLogoutBtn.addEventListener("click", () => {
+  sessionStorage.removeItem("adminLoggedIn");
+  adminDashboard.classList.add("hidden");
+  adminLoginDiv.classList.remove("hidden");
+  adminLoginForm.reset();
+});
+
+// Show dashboard and load data
+function showDashboard() {
+  adminLoginDiv.classList.add("hidden");
+  adminDashboard.classList.remove("hidden");
+  loadWorkers();
+  loadBookings();
+}
+
+function loadWorkers() {
+  let workers = JSON.parse(localStorage.getItem("workers")) || [];
+  if (workers.length === 0) {
+    workersList.innerHTML = "<p>No workers registered yet.</p>";
+    return;
+  }
+
+  workersList.innerHTML = "";
+  workers.forEach((worker, i) => {
+    const div = document.createElement("div");
+    div.className = "flex";
+
+    div.innerHTML = `
+      <div>
+        <b>${worker.name}</b> - ${worker.skill} (${worker.village}) <br/>
+        Email: ${worker.email} | Phone: ${worker.phone} <br/>
+        Status: <strong>${worker.status || "Pending"}</strong>
+      </div>
+      <div style="min-width:150px;">
+        ${worker.status !== "Approved" ? `<button onclick="approveWorker(${i})">Approve</button>` : ""}
+        <button class="danger" onclick="removeWorker(${i})">Remove</button>
+      </div>
+    `;
+
+    workersList.appendChild(div);
+  });
+}
+
+function approveWorker(index) {
+  let workers = JSON.parse(localStorage.getItem("workers")) || [];
+  workers[index].status = "Approved";
+  localStorage.setItem("workers", JSON.stringify(workers));
+  loadWorkers();
+}
+
+function removeWorker(index) {
+  if (!confirm("Are you sure you want to remove this worker?")) return;
+  let workers = JSON.parse(localStorage.getItem("workers")) || [];
+  workers.splice(index, 1);
+  localStorage.setItem("workers", JSON.stringify(workers));
+  loadWorkers();
+}
+
+function loadBookings() {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  if (bookings.length === 0) {
+    bookingsList.innerHTML = "<p>No bookings yet.</p>";
+    return;
+  }
+
+  bookingsList.innerHTML = "";
+  bookings.forEach((booking, i) => {
+    const div = document.createElement("div");
+    div.className = "flex";
+
+    div.innerHTML = `
+      <div>
+        Village: ${booking.village} <br/>
+        Service: ${booking.service} <br/>
+        Assigned Worker: ${booking.assignedWorkerName || "Not assigned yet"}
+      </div>
+      <div style="min-width:100px;">
+        <button onclick="removeBooking(${i})" class="danger">Remove</button>
+      </div>
+    `;
+
+    bookingsList.appendChild(div);
+  });
+}
+
+function removeBooking(index) {
+  if (!confirm("Are you sure you want to remove this booking?")) return;
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  bookings.splice(index, 1);
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  loadBookings();
+}
+</script>
+</body>
+</html>

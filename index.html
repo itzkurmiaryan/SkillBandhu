@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillMitra - Rural Services</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>SkillMitra – Apka Gaon, Apke Karigar</h1>
+ 
+  
+  <h2>📞 Book a Worker</h2>
+  <form id="bookingForm">
+    <input type="text" placeholder="Enter your village" required />
+    <select required>
+      <option value="">Select Service</option>
+      <option value="electrician">Electrician</option>
+      <option value="plumber">Plumber</option>
+      <option value="mason">Mason</option>
+    </select>
+    <button type="submit">Book Now</button>
+  </form>
+
+  <h2>🔧 Worker Registration</h2>
+  <form id="workerForm">
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="email" id="email" placeholder="Email (Gmail)" required />
+    <input type="tel" id="phone" placeholder="Phone Number" required />
+    <input type="text" id="skill" placeholder="Skill (e.g. Plumber)" required />
+    <input type="text" id="village" placeholder="Village" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Register</button>
+  </form>
+
+  <!-- Success Message -->
+  <div id="registrationMessage" style="color: green; font-weight: bold;"></div>
+  <p>Already registered? <a href="login.html">Login here</a></p>
+  <p><a href="admin.html" style="color: darkred; font-weight: bold;">👩‍💼 Admin Login</a></p>
+
+
+  <script src="script.js"></script>
+</body>
+</html>

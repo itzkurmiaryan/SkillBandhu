@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillMitra Worker Profile</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>🧑‍🔧 Your Worker Profile</h1>
+  <div id="profileContainer"></div>
+  <button id="logoutBtn">Logout</button>
+
+  <script>
+    function loadProfile() {
+      const worker = JSON.parse(localStorage.getItem("loggedInWorker"));
+      const container = document.getElementById("profileContainer");
+
+      if (!worker) {
+        container.innerHTML = "<p>No logged-in worker found. Please register or login.</p>";
+        return;
+      }
+
+      container.innerHTML = `
+        <form id="editProfileForm">
+  <label>
+    Full Name:
+    <input type="text" id="name" value="${worker.name}" required />
+  </label>
+  <label>
+    Email:
+    <input type="email" id="email" value="${worker.email}" disabled />
+  </label>
+  <label>
+    Phone:
+    <input type="tel" id="phone" value="${worker.phone}" disabled />
+  </label>
+  <label>
+    Skill:
+    <input type="text" id="skill" value="${worker.skill}" required />
+  </label>
+  <label>
+    Village:
+    <input type="text" id="village" value="${worker.village}" required />
+  </label>
+  <p>Status: <strong>${worker.status || 'Pending'}</strong></p>
+  <button type="submit">Save Profile</button>
+</form>
+
+      `;
+
+      // Edit profile form submit
+      document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const updatedName = document.getElementById('name').value.trim();
+        const updatedSkill = document.getElementById('skill').value.trim();
+        const updatedVillage = document.getElementById('village').value.trim();
+
+        if (!updatedName || !updatedSkill || !updatedVillage) {
+          alert("Please fill all fields.");
+          return;
+        }
+
+        // Update loggedInWorker data
+        const updatedWorker = {
+          ...worker,
+          name: updatedName,
+          skill: updatedSkill,
+          village: updatedVillage
+        };
+
+        // Update localStorage loggedInWorker
+        localStorage.setItem("loggedInWorker", JSON.stringify(updatedWorker));
+
+        // Update worker in the workers list too
+        let workers = JSON.parse(localStorage.getItem("workers")) || [];
+        // Find index of this worker by matching all original fields
+        const index = workers.findIndex(w => 
+          w.name === worker.name && 
+          w.skill === worker.skill && 
+          w.village === worker.village &&
+          (w.status === worker.status || w.status === "Pending")
+        );
+
+        if (index !== -1) {
+          workers[index] = updatedWorker;
+          localStorage.setItem("workers", JSON.stringify(workers));
+        }
+
+        alert("✅ Profile updated!");
+        loadProfile(); // reload profile to update form with saved data
+      });
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      localStorage.removeItem("loggedInWorker");
+      alert("Logged out successfully.");
+      window.location.href = "index.html";
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
